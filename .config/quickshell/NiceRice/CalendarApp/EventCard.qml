@@ -141,7 +141,9 @@ Item {
                         width: 20
                         height: 20
                         fillMode: Image.PreserveAspectFit
-                        layer.enabled: true
+                        // tint follows the calendar colour, so it stays a MultiEffect,
+                        // but only the expanded card allocates the offscreen layers
+                        layer.enabled: root.selected
                         layer.effect: MultiEffect {
                             colorization: 1.0
                             colorizationColor: root.color
@@ -167,7 +169,9 @@ Item {
                         width: 20
                         height: 20
                         fillMode: Image.PreserveAspectFit
-                        layer.enabled: true
+                        // tint follows the calendar colour, so it stays a MultiEffect,
+                        // but only the expanded card allocates the offscreen layers
+                        layer.enabled: root.selected
                         layer.effect: MultiEffect {
                             colorization: 1.0
                             colorizationColor: root.color

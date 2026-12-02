@@ -8,13 +8,7 @@ Singleton {
 
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool adapterEnabled: adapter !== null && adapter.enabled
-    readonly property bool adapterConnected: visibleDevices.values.some(d => d.connected)
-
-    readonly property alias visibleDevices: visibleDevices
-
-    ScriptModel {
-        id: visibleDevices
-        values: [...Bluetooth.devices.values].filter(d => d.deviceName !== "").sort((a, b) => (b.connected - a.connected) || a.deviceName.localeCompare(b.deviceName))
-    }
-
+    // Scans the raw device list directly. The sorted/filtered model now lives in
+    // BluetoothApp, so it isn't re-sorted in the background while the popup is closed.
+    readonly property bool adapterConnected: Bluetooth.devices.values.some(d => d.connected)
 }

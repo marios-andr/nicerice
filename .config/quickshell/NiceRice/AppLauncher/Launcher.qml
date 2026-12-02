@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import ".."
 import "../Theme"
 import "../Util"
 
@@ -147,50 +146,139 @@ Scope {
                     implicitHeight: count * root.entryHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+                    highlightFollowsCurrentItem: false
+                    highlightMoveDuration: 0
 
-                    model: provider.results
+                    // ScriptModel diffs successive result arrays, so typing only adds/
+                    // removes/moves the delegates that changed instead of resetting
+                    // the whole list (and re-decoding every icon) on each keystroke.
+                    model: ScriptModel {
+                        values: provider.results
+                    }
+
+                    // With a diffing model the current item would "follow" a moved
+                    // entry; keep the old behaviour of always selecting the best match.
+                    Connections {
+                        target: provider
+                        function onResultsChanged() {
+                            Qt.callLater(() => list.currentIndex = 0);
+                        }
+                    }
                     currentIndex: 0
 
                     ScrollBar.vertical: ScrollBar {}
+
+                    onCurrentIndexChanged: {// TODO animation
+                        if (currentIndex >= 0)
+                            positionViewAtIndex(currentIndex, ListView.Contain);
+                    }
 
                     highlight: Rectangle {
                         width: list.width
                         height: root.entryHeight
                         color: Theme.primary_hover
                         radius: 5
-                        y: list.currentItem.y
+                        y: list.currentItem?.y ?? 0
                         Behavior on y {
                             NumberAnimation {
-                                duration: 100
-                                easing.type: Easing.InOutSine
+                                duration: 180
+                                easing.type: Easing.OutCubic
                             }
                         }
                     }
 
-                    delegate: Row {
+                    delegate: Item {
                         id: entry
                         height: root.entryHeight
                         width: list.width
-                        spacing: 5
-                        // color: "red"
                         required property var modelData
+                        required property int index
 
-                        Image {
-                            property int size: 54
-                            anchors.verticalCenter: parent.verticalCenter
-                            source: Quickshell.iconPath(entry.modelData.icon, true)
-                            sourceSize.width: size
-                            sourceSize.height: size
-                            width: size
-                            height: size
-                            fillMode: Image.PreserveAspectFit
+                        Row {
+                            anchors.fill: parent
+                            spacing: 5
+                            Image {
+                                property int size: 54
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: Quickshell.iconPath(entry.modelData.icon, true)
+                                asynchronous: true
+                                sourceSize.width: size
+                                sourceSize.height: size
+                                width: size
+                                height: size
+                                fillMode: Image.PreserveAspectFit
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: entry.modelData.name
+                                color: Theme.font
+                                font.family: Theme.fontFamily
+                            }
                         }
 
-                        Text {
+                        Loader {
+                            anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            text: entry.modelData.name
-                            color: Theme.font
-                            font.family: Theme.fontFamily
+                            anchors.rightMargin: 24
+
+                            active: provider.canCopyPathSelected(entry.modelData) && list.currentIndex === entry.index
+                            sourceComponent: Rectangle {
+                                width: 42
+                                height: 42
+                                radius: 4
+                                color: copyPathBtn.containsMouse ? Theme.secondary_hover : "transparent"
+                                border.color: Theme.secondary_border
+                                border.width: 2
+
+                                opacity: 0
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 210
+                                        easing.type: Easing.InOutCubic
+                                    }
+                                }
+
+                                Component.onCompleted: {
+                                    opacity = 1
+                                }
+
+                                Image {
+                                    property int size: 38
+                                    anchors.centerIn: parent
+                                    source: Quickshell.iconPath("edit-copy-path", true)
+                                    sourceSize.width: size
+                                    sourceSize.height: size
+                                    width: size
+                                    height: size
+                                    fillMode: Image.PreserveAspectFit
+                                }
+
+                                MouseArea {
+                                    id: copyPathBtn
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        provider.copyPathSelected(entry.modelData)
+                                        root.closeWindow();
+                                    }
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            z: -1
+                            height: parent.height
+                            width: parent.width
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onPositionChanged: list.currentIndex = entry.index
+                            onClicked: {
+                                provider.launchSelected(entry.modelData);
+                                root.closeWindow();
+                            }
                         }
                     }
                 }
@@ -271,6 +359,10 @@ Scope {
                                 list.decrementCurrentIndex();
                             }
                             Keys.onReturnPressed: {
+                                provider.launchSelected(list.currentItem?.modelData);
+                                root.closeWindow();
+                            }
+                            Keys.onEnterPressed: {
                                 provider.launchSelected(list.currentItem?.modelData);
                                 root.closeWindow();
                             }

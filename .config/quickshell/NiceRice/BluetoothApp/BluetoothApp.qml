@@ -27,6 +27,27 @@ ColumnLayout {
 
     readonly property int maxWindowHeight: 485
 
+    // Moved here from the Bluetooths singleton: the filtered + sorted device list
+    // is only needed while this popup exists, not for the bar icon.
+    ScriptModel {
+        id: visibleDevices
+        values: [...Bluetooth.devices.values].filter(d => d.deviceName !== "").sort((a, b) => (b.connected - a.connected) || a.deviceName.localeCompare(b.deviceName))
+    }
+
+    // Never leave the adapter discovering after the popup goes away (the old
+    // 5 s timer died with the popup, so discovery could run forever).
+    signal expansion(expanded: bool)
+    onExpansion: expanded => {
+        if (!expanded)
+            layout.stopDiscovery();
+    }
+    Component.onDestruction: stopDiscovery()
+
+    function stopDiscovery(): void {
+        if (Bluetooths.adapter && Bluetooths.adapter.discovering)
+            Bluetooths.adapter.discovering = false;
+    }
+
     // ----------------------
     // -- Enable Bluetooth --
     // ----------------------
@@ -48,11 +69,6 @@ ColumnLayout {
             width: 20
             height: 20
             fillMode: Image.PreserveAspectFit
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: Theme.font
-            }
         }
 
         Text {
@@ -86,11 +102,6 @@ ColumnLayout {
                 width: 20
                 height: 20
                 fillMode: Image.PreserveAspectFit
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: Theme.font
-                }
             }
 
             MouseArea {
@@ -146,11 +157,6 @@ ColumnLayout {
                 width: 20
                 height: 20
                 fillMode: Image.PreserveAspectFit
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: Theme.font
-                }
 
                 RotationAnimation on rotation {
                     from: 0
@@ -215,7 +221,7 @@ ColumnLayout {
                 width: parent.width
 
                 Repeater {
-                    model: Bluetooths.visibleDevices
+                    model: visibleDevices
                     delegate: Rectangle {
                         id: device
                         required property var modelData
@@ -249,6 +255,9 @@ ColumnLayout {
                                 Layout.preferredWidth: 36
                                 Layout.alignment: Qt.AlignTop
                                 fillMode: Image.PreserveAspectFit
+                                sourceSize.width: 36
+                                sourceSize.height: 36
+                                asynchronous: true
                                 visible: source.toString() !== ""
                                 source: Quickshell.iconPath(device.modelData.icon, true) || "../icons/bluetooth-device.svg"
                             }
@@ -298,7 +307,9 @@ ColumnLayout {
                                     Layout.preferredWidth: 26
                                     Layout.preferredHeight: 26
                                     fillMode: Image.PreserveAspectFit
-                                    layer.enabled: true
+                                    // theme icon with a dynamic tint: keep the effect, but only
+                                    // allocate the offscreen layer while the icon is actually shown
+                                    layer.enabled: opacity > 0
                                     layer.effect: MultiEffect {
                                         colorization: 1.0
                                         colorizationColor: device.modelData.connected ? Theme.font : Theme.connect
@@ -313,18 +324,13 @@ ColumnLayout {
 
                                 Image {
                                     Layout.alignment: Qt.AlignVCenter
-                                    source: "../icons/circle_off.svg"
+                                    source: "../icons/circle_off-selected.svg"
                                     opacity: deviceMouse.containsMouse && device.modelData.connected ? 1 : 0
                                     sourceSize.width: 26
                                     sourceSize.height: 26
                                     Layout.preferredWidth: 26
                                     Layout.preferredHeight: 26
                                     fillMode: Image.PreserveAspectFit
-                                    layer.enabled: true
-                                    layer.effect: MultiEffect {
-                                        colorization: 1.0
-                                        colorizationColor: Theme.selected
-                                    }
 
                                     Behavior on opacity {
                                         NumberAnimation {

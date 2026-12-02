@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell.Services.UPower
 import "../Theme"
 
@@ -78,11 +77,6 @@ ColumnLayout {
                     width: 20
                     height: 20
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 Text {
@@ -122,11 +116,6 @@ ColumnLayout {
                     width: 20
                     height: 20
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 Text {
@@ -196,11 +185,6 @@ ColumnLayout {
                         width: 32
                         height: 32
                         fillMode: Image.PreserveAspectFit
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: Theme.font
-                        }
                     }
 
                     Rectangle {

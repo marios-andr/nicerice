@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import ".."
 import "../Theme"
 
 /*
@@ -65,12 +66,12 @@ ColumnLayout {
         return Qt.formatDate(date, "dd/MM/yyyy");
     }
 
-    function openConfigWindow() { //TODO: remove hardcoded path
-        Quickshell.execDetached(["qs", "ipc", "call", "khal_config_window", "open"]);
+    function openConfigWindow() {
+        Globals.call("khal_config_window", "open");
     }
 
-    function openEventAddWindow() { //TODO: remove hardcoded path
-        Quickshell.execDetached(["qs", "ipc", "call", "event_add_window", "open", formattedDate]);
+    function openEventAddWindow() {
+        Globals.call("event_add_window", "open", [formattedDate]);
     }
 
     RowLayout {

@@ -1,174 +1,192 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import "Theme"
 import "Modules"
 
-PanelWindow {
-    id: root
-    readonly property var defaultSettings: ({
-            "bar": {
-                "height": 40
-            }
-        })
+Scope {
+    id: scope
+    property bool shown: pin.pinned || hovered
+    property bool hovered: false
 
-    property var settings: defaultSettings
-
-    color: "transparent"
-
-    anchors {
-        top: true
-        left: true
-        right: true
+    // debounce so moving between hot zone and bar doesn't flicker
+    Timer {
+        id: hideTimer
+        interval: 150
+        onTriggered: scope.hovered = false
     }
 
-    margins {
-        top: 0
+    function setHover(h) {
+        if (h) {
+            hideTimer.stop();
+            hovered = true;
+        } else
+            hideTimer.restart();
     }
 
-    implicitHeight: settings.bar.height
+    // 1) hot zone: invisible strip at the top edge
+    PanelWindow {
+        screen: root.screen
+        color: "transparent"
+        anchors {
+            top: true
+            left: true
+            right: true
+        }
+        implicitHeight: 2
+        exclusionMode: ExclusionMode.Ignore
 
-    // --- WAYLAND CONFIGURATION ---
-    WlrLayershell.layer: WlrLayer.Top
-    // Keyboard focus is owned by the HyprlandFocusGrab below (the same primitive
-    // the Calendar/Power popups use), not by the layer-shell focus mode. A
-    // WlrKeyboardFocus.Exclusive grab held the keyboard until Escape and left
-    // running apps dead; OnDemand never grabbed from the keybinding at all. The
-    // focus grab gives the bar the keyboard while expanded *and* fires onCleared
-    // when the pointer/keyboard goes to another window, which is what hands focus
-    // back to the app (and collapses the bar). Leave the layer-shell mode at its
-    // default (None) so the two mechanisms don't fight.
-    //
-    // Grabs the keyboard for the bar while it is expanded so SUPER + SPACE can
-    // drive Left/Right/Return navigation, and releases it the moment the user
-    // interacts with another window (clicking/entering an app) — which returns
-    // the keyboard to that app and collapses the bar.
-    HyprlandFocusGrab {
-        windows: [root]
-        active: false
-    }
-
-    // Captures arrow keys (navigate), Return (execute) and Escape
-    // (collapse) while the bar is in expanded mode.
-    /*
-        FocusScope {
-            id: keyHandler
+        MouseArea {
             anchors.fill: parent
-            focus: root.barExpanded
-            Keys.onLeftPressed: root.moveFocus(-1)
-            Keys.onRightPressed: root.moveFocus(1)
-            Keys.onUpPressed: root.stepFocused(1)
-            Keys.onDownPressed: root.stepFocused(-1)
-            Keys.onReturnPressed: root.activateFocused()
-            Keys.onEnterPressed: root.activateFocused()
-            Keys.onEscapePressed: root.barExpanded = false
-        }*/
+            hoverEnabled: true
+            onEntered: scope.setHover(true)
+            onExited: scope.setHover(false)
+        }
+    }
 
-    Item {
-        id: pill
-        anchors.fill: parent
+    // 2) the bar
+    PanelWindow {
+        id: root
+        color: "transparent"
 
-        Rectangle {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: leftArea.horizontalCenter
-
-            implicitWidth: leftArea.implicitWidth + 10
-            color: Theme.background
-
-            bottomLeftRadius: 20
-            bottomRightRadius: 20
+        anchors {
+            top: true
+            left: true
+            right: true
         }
 
-        RowLayout {
-            id: leftArea
-            anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-
-            spacing: 10
-
-            //TODO: Media player 
-
-            NiceModule {}
-
-            WorkspacesModule {}
-
-            UsagesModule {}
+        margins {
+            top: animMargin
         }
 
-        Rectangle {
-            anchors.fill: centerArea
-            color: Theme.background
+        property int animMargin: scope.shown ? 0 : -implicitHeight
 
-            topLeftRadius: 0
-            topRightRadius: 0
-            bottomLeftRadius: 20
-            bottomRightRadius: 20
+        Behavior on animMargin {
+            NumberAnimation {
+                duration: 230
+                easing.type: Easing.OutQuint
+            }
         }
 
-        RowLayout {
-            id: centerArea
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+        implicitHeight: 40
 
-            spacing: 10
+        HoverHandler {
+            onHoveredChanged: scope.setHover(hovered)
+        }
+
+        // --- WAYLAND CONFIGURATION ---
+        WlrLayershell.layer: WlrLayer.Top
+        // (Removed an always-inactive HyprlandFocusGrab and the commented-out
+        // keyboard-navigation FocusScope; see CHANGES.md if you want them back.)
+
+        Item {
+            id: pill
+            anchors.fill: parent
 
             Rectangle {
-                Layout.preferredWidth: 5
-                // Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "transparent"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: leftArea.horizontalCenter
+
+                implicitWidth: leftArea.implicitWidth + 10
+                color: Theme.background
+
+                bottomLeftRadius: 20
+                bottomRightRadius: 20
             }
 
-            ClockModule {}
+            RowLayout {
+                id: leftArea
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+
+                spacing: 10
+
+                //TODO: Media player
+
+                NiceModule {}
+
+                WorkspacesModule {}
+
+                UsagesModule {}
+
+                ColorPickerModule {}
+            }
 
             Rectangle {
-                Layout.preferredWidth: 5
-                // Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "transparent"
-            }
-        }
+                anchors.fill: centerArea
+                color: Theme.background
 
-        Rectangle {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: rightArea.horizontalCenter
-
-            implicitWidth: rightArea.implicitWidth + 10
-            color: Theme.background
-
-            bottomLeftRadius: 20
-            bottomRightRadius: 20
-        }
-
-        RowLayout {
-            id: rightArea
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-
-            spacing: 10
-
-            TrayModule {}
-
-            ServicesModule {
-                NetworkingModule {}
-                BluetoothModule {}
-                NotificationsModule {}
+                topLeftRadius: 0
+                topRightRadius: 0
+                bottomLeftRadius: 20
+                bottomRightRadius: 20
             }
 
-            AudioModule {}
+            // -------- MIDDLE -----------
+            RowLayout {
+                id: centerArea
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
 
-            BatteryModule {}
+                spacing: 10
 
-            PowerModule {}
+                Item {
+                    Layout.preferredWidth: 0
+                    Layout.fillHeight: true
+                }
+
+                ClockModule {}
+
+                PinBarModule {
+                    id: pin
+                }
+
+                Item {
+                    Layout.preferredWidth: 0
+                    Layout.fillHeight: true
+                }
+            }
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: rightArea.horizontalCenter
+
+                implicitWidth: rightArea.implicitWidth + 10
+                color: Theme.background
+
+                bottomLeftRadius: 20
+                bottomRightRadius: 20
+            }
+
+            RowLayout {
+                id: rightArea
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+
+                spacing: 10
+
+                TrayModule {}
+
+                ServicesModule {
+                    NetworkingModule {}
+                    BluetoothModule {}
+                    NotificationsModule {}
+                }
+
+                AudioModule {}
+
+                BatteryModule {}
+
+                PowerModule {}
+            }
         }
     }
 }

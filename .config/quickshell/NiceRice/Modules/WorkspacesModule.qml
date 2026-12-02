@@ -15,18 +15,6 @@ Item {
     // exists (e.g. switching to workspace 6 while this is 5 adds a 6th dot).
     property int minWorkspaces: 5
 
-    // The individual workspace buttons, exposed so StatusbarWindow can splice
-    // them into its keyboard-navigation list. Rebuilt whenever workspaces are
-    // added or removed.
-    property var navButtons: []
-
-    function rebuildNavButtons(): void {
-        let a = [];
-        for (let i = 0; i < rep.count; i++)
-            a.push(rep.itemAt(i));
-        wsRoot.navButtons = a;
-    }
-
     // Computes the maximum workspace id to render. Used for workspaceIds,
     // and separated from it to stop needless rebuilding of the repeaters.
     readonly property int maxWorkspaceId: {
@@ -100,13 +88,6 @@ Item {
             id: rep
             model: wsRoot.workspaceIds
 
-            onItemAdded: {
-                wsRoot.rebuildNavButtons();
-            }
-            onItemRemoved: {
-                wsRoot.rebuildNavButtons();
-            }
-
             delegate: Rectangle {
                 id: ws
                 implicitWidth: Theme.dotSize
@@ -118,8 +99,6 @@ Item {
                 // The workspace id
                 required property var modelData
 
-                // Set by statusbar
-                property bool focused: false
                 // Does this workspace have windows in it
                 readonly property bool occupied: wsRoot.isOccupied(ws.modelData)
                 // Is this the currently focused workspace

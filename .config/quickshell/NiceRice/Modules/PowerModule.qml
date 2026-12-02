@@ -34,17 +34,12 @@ Item {
         width: 20
         height: 20
         fillMode: Image.PreserveAspectFit
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            colorization: 1.0
-            colorizationColor: Theme.font
-        }
     }
 
     StatusbarApp {
         id: app
         anchorItem: root
-        yOffset: 10
+        yOffset: 8
         onClicked: app.toggleExpanded()
         onExited: app.syncVisibility()
         appContent: PowerApp {}

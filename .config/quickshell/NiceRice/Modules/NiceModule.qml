@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ".."
 import "../Theme"
 
 Item {
@@ -48,7 +49,7 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-            Quickshell.execDetached(["qs", "ipc", "call", "sidepanel_window", "toggle"]);
+            Globals.call("sidepanel_window", "toggle");
         }
     }
 

@@ -6,6 +6,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import "." as CalendarApp
+import ".." as CalendarRoot
 import "../Theme"
 
 /*
@@ -28,16 +29,26 @@ Scope {
     id: scope
     property date wDate
 
+    function open(date: string): void {
+        loader.active = true;
+        scope.wDate = new Date(date);
+    }
+
+    function close(): void {
+        loader.active = false;
+    }
+
+    Component.onCompleted: CalendarRoot.Globals.register("event_add_window", scope)
+
     IpcHandler {
         target: "event_add_window"
 
         function open(date: string): void {
-            loader.active = true;
-            scope.wDate = new Date(date);
+            scope.open(date);
         }
 
         function close(): void {
-            loader.active = false;
+            scope.close();
         }
     }
 

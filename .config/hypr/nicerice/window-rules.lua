@@ -13,7 +13,7 @@ hl.window_rule({
 -- btop
 hl.window_rule({
     name = "btop",
-    match = { title = "btop" },
+    match = { class = "btop" },
     float = true,
     center = true,
     size = {1600, 1000}
@@ -119,6 +119,15 @@ hl.window_rule({
     size = {1600, 1000}
 })
 
+--Intellij Welcome Window
+hl.window_rule({
+    name = "IntellijWelcome",
+    match = { class = "jetbrains-idea", title = "Welcome to IntelliJ IDEA" },
+    float = true,
+    center = true,
+    size = "850 800"
+})
+
 
 -- Quickshell Configuration
 hl.window_rule({
@@ -136,6 +145,7 @@ hl.window_rule({
     center = true,
     size = "700 600"
 })
+--
 
 -- Picture-in-Picture
 hl.window_rule({

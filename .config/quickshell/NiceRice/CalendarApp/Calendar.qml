@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import "../Theme"
 
 Item {
@@ -120,11 +119,6 @@ Item {
                     height: 25
                     rotation: 180
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 MouseArea {
@@ -164,11 +158,6 @@ Item {
                     width: 25
                     height: 25
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 MouseArea {

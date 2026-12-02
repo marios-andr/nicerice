@@ -227,7 +227,7 @@ FloatingWindow {
 
                     Image {
                         Layout.alignment: Qt.AlignVCenter
-                        source: "../icons/google-logo"
+                        source: "../icons/google-logo.svg"
                         sourceSize.width: 20
                         sourceSize.height: 20
                         width: 20

@@ -29,35 +29,14 @@ Singleton {
         }
     }
 
-    // Check if khal is installed.
-    Process {
-        id: khalCheck
-        command: ["which", "khal"]
-        running: true
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                khalInit.running = true;
-                vdirsyncerCheck.running = true;
-            }
-        }
-    }
-
-    Process {
-        id: vdirsyncerCheck
-        command: ["which", "vdirsyncer"]
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                root.vdirsyncerInstalled = true;
-            }
-        }
-    }
-
-    // If no khal config exists, create it and a local calendar.
+    // One shell at startup instead of three processes (`which khal`, `which vdirsyncer`,
+    // and the init script): exits 1 if khal is missing, otherwise creates the default
+    // config if needed and prints "vdirsyncer" when that is installed too.
     Process {
         id: khalInit
+        running: true
         command: ["sh", "-c", `
+        command -v khal >/dev/null 2>&1 || exit 1
         mkdir -p ~/.local/share/khal/calendars/personal
         mkdir -p ~/.config/khal
         if [ ! -f ~/.config/khal/config ]; then
@@ -79,8 +58,18 @@ datetimeformat= %c
 longdatetimeformat= '%A, %d %B %Y %H:%M'
 EOF
         fi
+        command -v vdirsyncer >/dev/null 2>&1 && echo vdirsyncer
+        exit 0
     `]
+
+        stdout: StdioCollector {
+            id: khalInitOut
+        }
+
         onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                return;
+            root.vdirsyncerInstalled = khalInitOut.text.indexOf("vdirsyncer") !== -1;
             root.initialized = true;
         }
     }

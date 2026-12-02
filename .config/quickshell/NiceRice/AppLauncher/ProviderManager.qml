@@ -16,8 +16,27 @@ Item {
 
     function launchSelected(selected) {
         if (selected instanceof DesktopEntry) {
-            selected.execute();
+            if (selected.runInTerminal) {
+                Quickshell.execDetached({
+                    command: ["kitty", "-e", ...selected.command] // TODO: remove hardcoded terminal
+                    ,
+                    workingDirectory: selected.workingDirectory
+                });
+            } else {
+                selected.execute();
+            }
+
             freq.bump(selected.id);
+        }
+    }
+
+    function canCopyPathSelected(selected) {
+        return selected instanceof DesktopEntry;
+    }
+
+    function copyPathSelected(selected) {
+        if (selected instanceof DesktopEntry) {
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/nicerice/scripts/copy-desktop-entry-path.sh", selected.id]);
         }
     }
 
@@ -49,7 +68,6 @@ Item {
             onLoaded: {
                 try {
                     freq.counts = JSON.parse(text());
-                    console.debug(text());
                 } catch (e) {
                     freq.counts = {};
                 }

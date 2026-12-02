@@ -101,6 +101,11 @@ Rectangle {
                 Layout.preferredWidth: 36
                 Layout.alignment: Qt.AlignTop
                 fillMode: Image.PreserveAspectFit
+                // decode at display size, off the GUI thread: notification images can be
+                // full-resolution screenshots/album art
+                sourceSize.width: 36
+                sourceSize.height: 36
+                asynchronous: true
                 visible: source.toString() !== ""
                 source: Quickshell.iconPath(card.notification.image || card.notification.appIcon || card.notification.desktopEntry || "", true)
             }

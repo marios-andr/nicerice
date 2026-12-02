@@ -13,7 +13,6 @@ Loader {
 
         // TODO: check for Networking.connectivity
         function iconSource(): string {
-            let hi = app.contentItem
             if (Networking.connectivity === NetworkConnectivity.None || Networking.connectivity === NetworkConnectivity.Unknown)
                 return "network-wired-unavailable";
             let icon = Networks.networkIcon(Networks.connectedNetwork)
@@ -43,7 +42,6 @@ Loader {
             id: app
             anchorItem: root
             yOffset: 11
-            needsKeyboardFocus: true
             onClicked: app.toggleExpanded()
             onExited: app.syncVisibility()
             appContent: NetworkingApp {}

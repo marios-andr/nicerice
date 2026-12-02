@@ -13,7 +13,6 @@ Singleton {
     property alias wiredDevices: wiredDevices
     property alias wifiDevices: wifiDevices
     property alias devices: devices
-    property alias networks: networks
 
     function networkIcon(network: Network): string {
         if (!(network instanceof WifiNetwork)) {
@@ -49,10 +48,5 @@ Singleton {
     ScriptModel {
         id: devices
         values: [...wiredDevices.values, ...wifiDevices.values]
-    }
-
-    ScriptModel {
-        id: networks
-        values: [...devices.values].map(d => [...d.networks.values].sort((a, b) => b.connected - a.connected)).reduce((acc, arr) => acc.concat(arr), [])
     }
 }

@@ -37,7 +37,7 @@ PopupWindow {
 
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Escape) {
-                root.onClosed()
+                root.closed()
             } else if (event.key === Qt.Key_Up) {
                 let s = calendar.selected;
                 calendar.selected = new Date(s.getFullYear(), s.getMonth(), s.getDate() - 7);

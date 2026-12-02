@@ -104,8 +104,6 @@ RowLayout {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        console.debug(out.node.id + " " + out.name + " " + out.icon + " " + out.mediaName);
-
                         out.audio.muted = !out.audio.muted;
                     }
                 }

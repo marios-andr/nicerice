@@ -122,6 +122,9 @@ ColumnLayout {
                                     Layout.preferredHeight: 25
                                     Layout.preferredWidth: 25
                                     fillMode: Image.PreserveAspectFit
+                                    sourceSize.width: 25
+                                    sourceSize.height: 25
+                                    asynchronous: true
                                     visible: source.toString() !== ""
                                     source: Quickshell.iconPath(group.modelData.appIcon, true)
                                 }

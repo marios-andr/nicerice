@@ -4,7 +4,6 @@ import QtQml
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Networking
 import "../Util"
@@ -56,10 +55,8 @@ ColumnLayout {
     onExpansion: expanded => {
         if (expanded) {
             startScan();
-            console.debug("Scanning started...");
         } else {
             stopScan();
-            console.debug("Scanning stopped sucessfully");
         }
     }
 
@@ -75,19 +72,12 @@ ColumnLayout {
             Networks.primaryWifi.scannerEnabled = false;
     }
 
+    // The flattened network list used to live in the Networks singleton, where it
+    // was rebuilt in the background on every scan result even with this popup
+    // closed. (The three device models that were duplicated here were unused.)
     ScriptModel {
-        id: wiredDevices
-        values: [...Networking.devices.values].filter(d => d.type === DeviceType.Wired)
-    }
-
-    ScriptModel {
-        id: wifiDevices
-        values: [...Networking.devices.values].filter(d => d.type === DeviceType.Wifi).sort((a, b) => (b.connected - a.connected))
-    }
-
-    ScriptModel {
-        id: devices
-        values: [...wiredDevices.values, ...wifiDevices.values]
+        id: networks
+        values: Networks.devices.values.reduce((acc, d) => acc.concat([...d.networks.values].sort((a, b) => b.connected - a.connected)), [])
     }
 
     // -----------------
@@ -97,7 +87,7 @@ ColumnLayout {
         Layout.fillWidth: true
 
         Loader {
-            active: root.hasWifi && root.primaryWifi !== null
+            active: root.hasWifi && Networks.primaryWifi !== null
             sourceComponent: RowLayout {
                 ToggleSwitch {
                     isActive: Networking.wifiEnabled
@@ -114,11 +104,6 @@ ColumnLayout {
                     width: 20
                     height: 20
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 Text {
@@ -154,11 +139,6 @@ ColumnLayout {
                 width: 20
                 height: 20
                 fillMode: Image.PreserveAspectFit
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: Theme.font
-                }
             }
 
             MouseArea {
@@ -216,11 +196,6 @@ ColumnLayout {
                     width: 20
                     height: 20
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
 
                     RotationAnimation on rotation {
                         from: 0
@@ -274,7 +249,7 @@ ColumnLayout {
                 property Network focusedNetwork: null
 
                 Repeater {
-                    model: Networks.networks
+                    model: networks
                     delegate: NetworkCard {
                         Layout.fillWidth: true
 

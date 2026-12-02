@@ -11,19 +11,34 @@ Scope {
 
     signal activation(active: bool)
 
+    function open(): void {
+        loader.active = true;
+    }
+
+    function toggle(): void {
+        loader.active = !loader.active;
+    }
+
+    function close(): void {
+        loader.active = false;
+    }
+
+    Component.onCompleted: Globals.register(ipcTarget, root)
+    Component.onDestruction: Globals.unregister(ipcTarget, root)
+
     IpcHandler {
         target: root.ipcTarget
 
         function open(): void {
-            loader.active = true;
+            root.open();
         }
 
         function toggle(): void {
-            loader.active = !loader.active;
+            root.toggle();
         }
 
         function close(): void {
-            loader.active = false;
+            root.close();
         }
     }
 
@@ -37,8 +52,8 @@ Scope {
 
             if (active && loader.item) {
                 loader.item.closed.connect(function () {
-                    loader.active = false
-                })
+                    loader.active = false;
+                });
             }
         }
     }

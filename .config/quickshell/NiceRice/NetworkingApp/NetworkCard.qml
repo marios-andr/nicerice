@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
@@ -27,11 +26,11 @@ Rectangle {
 
     signal networkStateChanged
 
-    function submitForm() {
-        if (card.needsIdentity && userField.text.length > 0 && passwordField.text.length > 0) {
-            netSetup.setupEnterpriseWifi(network.name, userField.text, passwordField.text);
-        } else if (card.needsPassword && passwordField.text.length > 0) {
-            network.connectWithPsk(passwordField.text);
+    function submitForm(user: string, password: string) {
+        if (card.needsIdentity && user.length > 0 && password.length > 0) {
+            netSetup.setupEnterpriseWifi(network.name, user, password);
+        } else if (card.needsPassword && password.length > 0) {
+            network.connectWithPsk(password);
         }
     }
 
@@ -48,11 +47,10 @@ Rectangle {
     radius: 12
     color: netMouse.containsMouse || expanded ? Theme.secondary : Theme.primary
 
+    // The credential form is unloaded when collapsed, so its text clears itself.
     onExpandedChanged: {
-        if (!expanded) {
-            passwordField.text = "";
+        if (!expanded)
             showWrongPassword = false;
-        }
     }
 
     Connections {
@@ -157,18 +155,14 @@ Rectangle {
 
                 Image {
                     Layout.alignment: Qt.AlignVCenter
-                    source: "../icons/unplug.svg"
+                    // pre-coloured variants instead of a MultiEffect layer per card
+                    source: card.network.connected ? "../icons/unplug.svg" : "../icons/unplug-connect.svg"
                     opacity: card.network.connected || netMouse.containsMouse ? 1 : 0
                     sourceSize.width: 26
                     sourceSize.height: 26
                     Layout.preferredWidth: 26
                     Layout.preferredHeight: 26
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: card.network.connected ? Theme.font : Theme.connect
-                    }
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -179,18 +173,13 @@ Rectangle {
 
                 Image {
                     Layout.alignment: Qt.AlignVCenter
-                    source: "../icons/circle_off.svg"
+                    source: "../icons/circle_off-selected.svg"
                     opacity: netMouse.containsMouse && card.network.connected ? 1 : 0
                     sourceSize.width: 26
                     sourceSize.height: 26
                     Layout.preferredWidth: 26
                     Layout.preferredHeight: 26
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.selected
-                    }
 
                     Behavior on opacity {
                         NumberAnimation {
@@ -204,9 +193,20 @@ Rectangle {
         // --------------
         // -- Password --
         // --------------
-        ColumnLayout {
+        // Only build the TextFields for the one card that is expanded, instead of
+        // keeping hidden Controls TextFields alive in every network card.
+        Loader {
             Layout.fillWidth: true
-            visible: card.needsCredentials && card.expanded
+            active: card.needsCredentials && card.expanded
+            visible: active
+            sourceComponent: credentialsForm
+        }
+    }
+
+    Component {
+        id: credentialsForm
+
+        ColumnLayout {
             spacing: 2
 
             RowLayout {
@@ -299,8 +299,8 @@ Rectangle {
                         background: Item {}
                         hoverEnabled: true
                         onTextChanged: card.showWrongPassword = false
-                        Keys.onReturnPressed: card.submitForm()
-                        Keys.onEnterPressed: card.submitForm()
+                        Keys.onReturnPressed: card.submitForm(userField.text, passwordField.text)
+                        Keys.onEnterPressed: card.submitForm(userField.text, passwordField.text)
                     }
                 }
 
@@ -328,7 +328,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: card.submitForm()
+                        onClicked: card.submitForm(userField.text, passwordField.text)
                     }
                 }
 

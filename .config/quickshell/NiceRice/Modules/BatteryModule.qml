@@ -12,6 +12,8 @@ Item { // TODO: 67 battery
     implicitWidth: rowLayout.implicitWidth + 10
     implicitHeight: Theme.moduleHeight//rowLayout.implicitHeight + 8
 
+    readonly property bool is67: percent === 67
+
     // The aggregate battery UPower exposes for the whole machine.
     readonly property var device: UPower.displayDevice
 
@@ -39,30 +41,30 @@ Item { // TODO: 67 battery
         let source = "battery-";
 
         if (!hasBattery)
-            return Quickshell.iconPath(source + "missing")
-        
+            return Quickshell.iconPath(source + "missing");
+
         let level = 100;
         let p = 100 / iconCount;
         for (let i = 1; i < iconCount; i++)
             if (percent < p * i) {
-                level = (i - 1) * 10
+                level = (i - 1) * 10;
                 break;
             }
 
         if (level === 0)
-            source += "000"
+            source += "000";
         else if (level === 100)
-            source += "100"
+            source += "100";
         else
-            source += "0" + level
-        
+            source += "0" + level;
+
         if (pluggedIn)
-            source += "-charging"
+            source += "-charging";
 
         if (profile === PowerProfile.PowerSaver)
-            source += "-profile-powersave"
+            source += "-profile-powersave";
 
-        return Quickshell.iconPath(source)
+        return Quickshell.iconPath(source);
     }
 
     Rectangle {
@@ -106,7 +108,87 @@ Item { // TODO: 67 battery
                 }
             }
 
+            Row {
+                id: percentAnim
+                anchors.fill: parent
+                visible: root.is67
+                property bool animState: false
+
+                SequentialAnimation {
+                    running: root.is67
+                    loops: Animation.Infinite
+
+                    PropertyAction {
+                        target: percentAnim
+                        property: "animState"
+                        value: true
+                    }
+                    PauseAnimation {
+                        duration: 1000
+                    }
+                    PropertyAction {
+                        target: percentAnim
+                        property: "animState"
+                        value: false
+                    }
+                    PauseAnimation {
+                        duration: 1000
+                    }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: percentAnim.animState ? 3 : -3
+                    text: "  6"
+                    font.pixelSize: Theme.fontSize - 1
+                    font.family: Theme.fontFamily
+                    color: percentAnim.animState ? "blue" : "green"
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 750
+                        }
+                    }
+
+                    Behavior on anchors.verticalCenterOffset {
+                        NumberAnimation {
+                            duration: 750
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: percentAnim.animState ? -3 : 3
+                    text: "7"
+                    font.pixelSize: Theme.fontSize - 1
+                    font.family: Theme.fontFamily
+                    color: percentAnim.animState ? "green" : "blue"
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 750
+                        }
+                    }
+
+                    Behavior on anchors.verticalCenterOffset {
+                        NumberAnimation {
+                            duration: 750
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "%"
+                    font.pixelSize: Theme.fontSize - 1
+                    font.family: Theme.fontFamily
+                    color: Theme.font_secondary
+                }
+            }
+
             Text {
+                visible: !root.is67
                 anchors.centerIn: parent
                 text: root.percent + "%"
                 font.pixelSize: Theme.fontSize - 1

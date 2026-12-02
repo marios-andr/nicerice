@@ -15,8 +15,6 @@ Item {
     readonly property bool expanded: appLoader.item ? appLoader.item.expanded : false
     readonly property bool buttonHovered: mouse.containsMouse
 
-    property bool needsKeyboardFocus: false
-
     property var anchorItem
     property int yOffset
     property int padding: 6
@@ -79,8 +77,6 @@ Item {
             property bool hovered
             property bool expanded: false
 
-            property int unloadGraceMs: 2000
-
             implicitWidth: (contentLoader.item ? contentLoader.item.implicitWidth : root.defaultWidth) + root.padding * 2
             implicitHeight: (contentLoader.item ? contentLoader.item.implicitHeight : root.defaultHeight) + root.padding * 2
 
@@ -91,11 +87,9 @@ Item {
             onExpandedChanged: {
                 if (expanded) {
                     hideTimer.stop();
-                    unloadTimer.stop();
                     app.visible = true;
                 } else {
                     hideTimer.restart();
-                    unloadTimer.restart();
                 }
 
                 if ("expansion" in contentLoader.item)
@@ -122,15 +116,6 @@ Item {
                 id: hideTimer
                 interval: 150
                 onTriggered: app.visible = false
-            }
-
-            Timer {
-                id: unloadTimer
-                interval: app.unloadGraceMs
-                onTriggered: {
-                    app.keepContentAlive = false;
-                    appLoader.loaded = false;
-                }
             }
 
             Item {

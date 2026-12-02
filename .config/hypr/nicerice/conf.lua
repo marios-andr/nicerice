@@ -1,3 +1,44 @@
+-- Wayland variables
+hl.env("OZONE_PLATFORM", "wayland")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
+hl.env("DESKTOP_SESSION", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+
+-- Qt related environment variables
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+-- GDK
+hl.env("GDK_SCALE", "1")
+
+-- Toolkit Backend
+hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("CLUTTER_BACKEND", "wayland")
+
+-- Mozilla
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+-- Set the cursor size for xcursor
+hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+-- SDL version
+hl.env("SDL_VIDEODRIVER", "wayland")
+
+-- Quickshell debug
+hl.env("QS_NO_RELOAD_POPUP", "1")
+
+-- fcitx (Input Method Editor)
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("SDL_IM_MODULE", "fcitx")
+hl.env("GLFW_IM_MODULE", "ibus")
+
 require("nicerice.autostart")
 require("nicerice.input")
 require("nicerice.window-rules")
@@ -59,6 +100,7 @@ hl.config({
     -- DECORATION --
     ----------------
     decoration = {
+        dim_modal = false, -- Dim window when a sub-process is open on top of it.
         rounding = 10,
         active_opacity = 1.0,
         inactive_opacity = 0.9,
@@ -95,47 +137,6 @@ hl.config({
         allow_session_lock_restore = true
     },
 })
-
--- Wayland variables
-hl.env("OZONE_PLATFORM", "wayland")
-hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
-hl.env("DESKTOP_SESSION", "Hyprland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-
--- Qt related environment variables
-hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
-
--- GDK
-hl.env("GDK_SCALE", "1")
-
--- Toolkit Backend
-hl.env("GDK_BACKEND", "wayland,x11,*")
-hl.env("CLUTTER_BACKEND", "wayland")
-
--- Mozilla
-hl.env("MOZ_ENABLE_WAYLAND", "1")
-
--- Set the cursor size for xcursor
-hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-
--- SDL version
-hl.env("SDL_VIDEODRIVER", "wayland")
-
--- Quickshell debug
-hl.env("QS_NO_RELOAD_POPUP", "1")
-
--- fcitx (Input Method Editor)
-hl.env("XMODIFIERS", "@im=fcitx")
-hl.env("SDL_IM_MODULE", "fcitx")
-hl.env("GLFW_IM_MODULE", "ibus")
 
 -- Force zero scaling for XWayland
 hl.config({

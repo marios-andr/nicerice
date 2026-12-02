@@ -2,11 +2,8 @@ import QtQuick
 import Quickshell
 import "../resources/js/search.js" as Search
 
-QtObject {
-    property string prefix: ""
-    property string icon: ""
-    property string name: "Apps"
-    property var results: [] //[{ name, icon, desc, execute: function }]
+Provider {
+    name: "Apps"
     property var prepared: Search.prepare(DesktopEntries.applications.values)
 
     property var frequencies: []
@@ -17,6 +14,6 @@ QtObject {
 
     function update(query: string) {
         results = Search.search(query, prepared, frequencies);
-        lastQuery = query
+        lastQuery = query;
     }
 }

@@ -19,7 +19,8 @@ PanelWindow {
     implicitWidth: 380
     implicitHeight: Math.max(1, column.implicitHeight)
     color: "transparent"
-    visible: !NotificationCenter.dnd
+    // only map the layer surface while there is something to show
+    visible: !NotificationCenter.dnd && NotificationCenter.notifications.values.length > 0
 
     exclusionMode: ExclusionMode.Ignore
 

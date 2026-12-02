@@ -1,7 +1,6 @@
 import QtQuick
-import Quickshell
 
-AppsProvider {
+Provider {
     prefix: "?"
     icon: "help-hint"
     name: "Help"

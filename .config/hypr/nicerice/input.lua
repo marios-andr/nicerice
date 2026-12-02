@@ -16,6 +16,7 @@ hl.config({
 
         touchpad     = {
             natural_scroll = true,
+            disable_while_typing = false,
         },
     },
 })
@@ -34,10 +35,12 @@ hl.gesture({fingers = 3, direction = "horizontal", action = "workspace"})
 --    scale = 0.9,
 --})
 
+-- Open app launcher
 hl.gesture({ fingers = 3, direction = "up", action = function ()
     hl.dispatch(hl.dsp.exec_cmd("qs ipc call app_launcher open"))
 end})
 
+-- Close app launcher
 hl.gesture({ fingers = 3, direction = "down", action = function ()
     hl.dispatch(hl.dsp.exec_cmd("qs ipc call app_launcher close"))
 end})
@@ -58,7 +61,7 @@ end})
 -----------------
 
 -- Configuration
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+local mainMod = "SUPER"
 
 -- Applications
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("~/.config/ml4w/settings/terminal.sh"), { description = "Open the terminal" })
@@ -79,7 +82,7 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("~/.config/hypr/scripts/killactive.sh
 -- hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Kill active window" })
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprctl activewindow | grep pid | tr -d 'pid:' | xargs kill"), { description = "Quit active window and all open instances" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Toggle Fullscreen" })
-hl.bind(mainMod .. " + SUPER_L", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Toggle Maximize Window" })
+hl.bind(mainMod .. " + SUPER_L", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Toggle Maximize Window", release = true })
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle Floating" })
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/ml4w/scripts/ml4w-toggle-allfloat"), { description = "Toggle floating for all windows of workspace" })
 hl.bind(mainMod .. " + ALT + T", function() hl.dispatch(hl.dsp.window.float({ action = "toggle" })); hl.dispatch(hl.dsp.window.pin()) end, { description = "Toggle floating + pinned" })

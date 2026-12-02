@@ -16,3 +16,6 @@ end
 
 -- HYPRMOD
 require("hyprland-gui")
+
+-- nwg-displays
+require("monitors")

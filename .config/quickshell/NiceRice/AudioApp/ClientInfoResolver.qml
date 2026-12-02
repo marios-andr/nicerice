@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../resources/js/pwClientCache.js" as ClientCache
 
 QtObject {
     id: clientInfoResolver
@@ -14,15 +15,27 @@ QtObject {
     // The client ID to query (set this from node.properties["client.id"])
     property string clientId: ""
 
-    // property bool running: false
+    function apply(info) {
+        appId = info.appId;
+        appName = info.appName;
+        appBin = info.appBin;
+    }
 
     onClientIdChanged: {
-        if (clientId !== "") {
-            pwProcess.running = false;
-            Qt.callLater(() => {
-                pwProcess.running = true;
-            });
+        if (clientId === "")
+            return;
+
+        // Client ids are not reused while PipeWire runs, so a cached hit is safe.
+        const cached = ClientCache.get(clientId);
+        if (cached) {
+            apply(cached);
+            return;
         }
+
+        pwProcess.running = false;
+        Qt.callLater(() => {
+            pwProcess.running = true;
+        });
     }
 
     property Process pwProcess: Process {
@@ -31,35 +44,22 @@ QtObject {
         command: ["pw-cli", "i", clientInfoResolver.clientId]
         running: false
 
-        stderr: StdioCollector {
-            onStreamFinished: {
-                //console.log(JSON.stringify(pwProcess.command) + " STDERR:", text);
-            }
-        }
-
         stdout: StdioCollector {
             onStreamFinished: {
-                //console.log("COMMAND WAS:", pwProcess.command);
-                //console.log("RAW OUTPUT:", JSON.stringify(text));
+                const output = text;
 
-                let output = text.trim();
+                const appIdMatch = output.match(/pipewire\.access\.portal\.app_id = "(.*?)"/);
+                const appNameMatch = output.match(/application\.name = "(.*?)"/);
+                const appBinMatch = output.match(/application\.process\.binary = "(.*?)"/);
 
-                // Extract the flatpak app_id
-                let appIdMatch = output.match(/pipewire\.access\.portal\.app_id = "(.*?)"/);
-                if (appIdMatch && appIdMatch[1]) {
-                    clientInfoResolver.appId = appIdMatch[1];
-                }
+                const info = {
+                    appId: appIdMatch ? appIdMatch[1] : "",
+                    appName: appNameMatch ? appNameMatch[1] : "",
+                    appBin: appBinMatch ? appBinMatch[1] : ""
+                };
 
-                // Extract the application.name
-                let appNameMatch = output.match(/application\.name = "(.*?)"/);
-                if (appNameMatch && appNameMatch[1]) {
-                    clientInfoResolver.appName = appNameMatch[1];
-                }
-
-                let appBinMatch = output.match(/application\.process\.binary = "(.*?)"/);
-                if (appBinMatch && appBinMatch[1]) {
-                    clientInfoResolver.appBin = appBinMatch[1];
-                }
+                ClientCache.put(clientInfoResolver.clientId, info);
+                clientInfoResolver.apply(info);
             }
         }
     }

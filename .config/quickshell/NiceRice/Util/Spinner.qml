@@ -23,7 +23,7 @@ Item {
 
     Shape {
         anchors.fill: parent
-        antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
             strokeColor: root.spinnerColor
@@ -38,9 +38,12 @@ Item {
                 radiusY: root.height / 2 - root.ringWidth / 2
                 startAngle: -90   // 12 o'clock
 
-                // mimics the "prixClipFix" grow/shrink sweep, roughly matching its 2s cycle
+                // mimics the "prixClipFix" grow/shrink sweep, roughly matching its 2s cycle.
+                // Must stop while hidden: a running animation keeps the whole window
+                // rendering at vsync even if nothing visible changes.
                 SequentialAnimation on sweepAngle {
                     loops: Animation.Infinite
+                    running: root.visible
                     NumberAnimation { from: 8; to: 300; duration: 1000; easing.type: Easing.InOutCubic }
                     NumberAnimation { from: 300; to: 8; duration: 1000; easing.type: Easing.InOutCubic }
                 }

@@ -11,8 +11,6 @@ Scope {
 
     readonly property var notifications: server.trackedNotifications
 
-    property var trackedMeta: ({})
-
     property bool dnd: false
 
     property alias history: history
@@ -113,12 +111,7 @@ Scope {
                 if (reason === NotificationCloseReason.Expired && !n.transient) {
                     root.appendNotification(n);
                 }
-                delete root.trackedMeta[n.id];
             });
-
-            root.trackedMeta[n.id] = {
-                receivedAt: Qt.formatDateTime(new Date(), "HH:mm")
-            };
         }
     }
 }

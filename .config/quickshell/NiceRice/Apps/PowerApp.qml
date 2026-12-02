@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import "../Theme"
 
@@ -70,11 +69,6 @@ ColumnLayout {
                     width: 20
                     height: 20
                     fillMode: Image.PreserveAspectFit
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        colorization: 1.0
-                        colorizationColor: Theme.font
-                    }
                 }
 
                 Text {
